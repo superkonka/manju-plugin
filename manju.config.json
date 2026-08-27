@@ -1,0 +1,65 @@
+{
+  "project": {
+    "name": "manju-plugin",
+    "workspace": "/Volumes/ExpansionDock/Code/漫剧",
+    "pipelineDir": "pipeline",
+    "outputDir": "output",
+    "previewFile": "preview.html"
+  },
+  "defaults": {
+    "aspectRatio": "9:16",
+    "resolution": "2k",
+    "videoModel": "kling-video-v3_0_omni",
+    "fallbackVideoModel": "kling-video-v3_0_turbo",
+    "imageModel": "kling-v3-omni",
+    "motionModel": "kling-v3",
+    "duration": 5,
+    "enableAudio": false,
+    "videoFps": 24,
+    "videoWidth": 1080,
+    "videoHeight": 1920,
+    "crf": 20,
+    "preset": "fast"
+  },
+  "accounts": {
+    "image": {
+      "type": "cli",
+      "resourcePackName": "试用-图像生成-1000-9并发-1个月",
+      "lowThreshold": 100,
+      "blockThreshold": 20
+    },
+    "video": {
+      "type": "mcp",
+      "lowThreshold": 100,
+      "blockThreshold": 50,
+      "topUpUrl": "https://klingai.com/h5-app/membership-agent?r=agent_DSH Kling MCP Client"
+    }
+  },
+  "stages": {
+    "01-novel": "01-novel",
+    "02-script": "02-script",
+    "03-cast": "03-cast",
+    "04-storyboard": "04-storyboard",
+    "05-keyframes": "05-keyframes",
+    "06-video": "06-video",
+    "07-voice": "07-voice",
+    "08-bgm": "08-bgm",
+    "09-subtitle": "09-subtitle",
+    "10-edit": "10-edit"
+  },
+  "consistency": {
+    "sceneAnchorFile": "scene-anchor.png",
+    "ssimThreshold": 0.55,
+    "useElementBinding": true,
+    "useSceneReference": true,
+    "useStyleReference": true,
+    "styleRef": "refs/style-ref.png"
+  },
+  "workflow": {
+    "singleShotValidation": true,
+    "maxConcurrentVideos": 2,
+    "maxConcurrentImages": 4,
+    "retryFailed": true,
+    "maxRetries": 2
+  }
+}
