@@ -16,10 +16,14 @@ import { createPreprodPlan } from '../src/preprod.mjs';
 import { writeContinuityPlan, buildContinuityPlan, buildTailFrameCommands } from '../src/continuity.mjs';
 import { applyFeedback, summarizeReviews } from '../src/feedback.mjs';
 import { readFile } from 'node:fs/promises';
+import { generateImage, generateVideo, createElement, createTransport, buildImageRequest, buildVideoRequest, buildElementCreateRequest } from '../src/generation.mjs';
 
 function arg(name, def = null) {
   const i = process.argv.indexOf('--' + name);
   return i > 0 ? process.argv[i + 1] : def;
+}
+function hasFlag(name) {
+  return process.argv.includes('--' + name);
 }
 function args(name) {
   const out = [];
@@ -91,7 +95,26 @@ if (cmd === 'plan') {
 } else if (cmd === 'review-summary') {
   const data = JSON.parse(await readFile(resolve(arg('manifest')), 'utf8'));
   console.log(JSON.stringify(summarizeReviews(data), null, 2));
+} else if (cmd === 'image' || cmd === 'video' || cmd === 'element') {
+  const common = {
+    prompt: arg('prompt') || undefined,
+    model: arg('model') || undefined,
+    aspectRatio: arg('aspect') || undefined,
+    resolution: arg('resolution') || undefined,
+    duration: arg('duration') || undefined,
+    enableAudio: hasFlag('audio'),
+    image: arg('image') || undefined,
+    imageValue: arg('image') || undefined,
+    name: arg('name') || undefined,
+    description: arg('desc', ''),
+    outputDir: arg('out-dir') || process.cwd(),
+    dryRun: hasFlag('dry-run'),
+    elementIds: args('element')
+  };
+  const fn = cmd === 'image' ? generateImage : cmd === 'video' ? generateVideo : createElement;
+  const result = await fn(common, common.dryRun ? undefined : createTransport());
+  console.log(JSON.stringify(result, null, 2));
 } else {
-  console.log('Usage: manju <plan|preview|check|build|preprod|chain|feedback|review-summary> ...');
+  console.log('Usage: manju <plan|preview|check|build|preprod|chain|feedback|review-summary|image|video|element> ...');
   process.exit(cmd ? 1 : 0);
 }

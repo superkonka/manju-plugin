@@ -26,6 +26,15 @@ cd manju-plugin
 ## 快速开始
 
 ```bash
+# 预览 Kling 任务 payload（不提交、不扣费）
+node bin/manju.mjs image --prompt "竹林晨雾" --dry-run
+node bin/manju.mjs video --image https://example.com/a.png --prompt "缓推" --dry-run
+node bin/manju.mjs element --name Alice --image https://example.com/a.png --dry-run
+
+# 真实提交任务（需要 ~/.config/kling/.token 或 KLING_TOKEN）
+node bin/manju.mjs image --prompt "竹林晨雾" --aspect 9:16 --resolution 2k --out-dir ./out
+node bin/manju.mjs video --image ./keyframe.png --prompt "镜头缓推" --duration 5 --out-dir ./out
+
 # 生成前期评估方案与 cast-manifest.json
 node bin/manju.mjs preprod --project-dir ./pipeline/sample --project sample --cast ./test/cast-sample.json --scenes ./test/scenes-sample.json
 
