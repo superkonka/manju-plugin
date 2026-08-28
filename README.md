@@ -5,10 +5,13 @@
 ## 包含内容
 
 - `src/`：核心脚本
-  - 额度预检查与分类（CLI 资源包 / MCP 灵感值）
-  - Kling API 直连客户端
-  - Manifest 状态机与重试逻辑
-  - 数据驱动 ffmpeg 合成脚本生成器
+  - `pipeline.mjs`：分镜编排、单镜验证、批量执行
+  - `concurrency.mjs`：并发限速、失败重试
+  - `consistency.mjs`：基于 ffmpeg 的 SSIM/PSNR 一致性门禁
+  - `preview.mjs`：交互式预览页生成
+  - `manju-quota.mjs`：额度预检查与分类
+  - `manju-manifest.mjs`：Manifest 状态机与重试
+  - `manju-build.mjs`：数据驱动 ffmpeg 合成脚本生成
 - `manju.config.json`：模型、画幅、并发、额度阈值、目录规范配置
 - `workflows/manju-preprod-eval.md`：前期评估工作流（风格测试 + 定妆 + Element 固化）
 - `vendor/kling-helper.mjs`：Kling CLI 任务封装辅助脚本
@@ -16,29 +19,34 @@
 ## 安装
 
 ```bash
-git clone https://github.com/<your-org>/manju-plugin.git
+git clone git@github.com:superkonka/manju-plugin.git
 cd manju-plugin
-npm install # 无第三方依赖，保留占位以便后续扩展
 ```
-
-## 环境要求
-
-- Node.js 18+
-- 可灵 AI 凭据（推荐使用 ~/.config/kling/.token 或环境变量注入）
-- 可选：klingai skill CLI，用于旧版任务流兼容
 
 ## 快速开始
 
 ```bash
-# 1. 检查图像资源包余量
+# 额度检查
 node -e "import('./src/manju-quota.mjs').then(m=>m.queryCliImagePack()).then(console.log)"
 
-# 2. 生成分集合成脚本
-node src/manju-build.mjs --storyboard ./pipeline/04-storyboard/ep01.json --outdir ./pipeline/10-edit
+# 单镜验证：只跑第 2 镜
+node -e "import('./src/pipeline.mjs').then(m=>console.log(m.planShotJobs({shots:[{description:'a'}]}, {mode:'single', onlyShot:1})))"
 
-# 3. manifest 状态机示例
-node -e "import('./src/manju-manifest.mjs').then(async m=>{const mm=await m.ManjuManifest.load('./tmp'); console.log(mm.summary());})"
+# 生成交互式预览页
+node -e "import('./src/preview.mjs').then(m=>m.generatePreview({manifest:{shots:[{description:'demo',status:'image_ok'}]}, outputDir:'.'})).then(console.log)"
+
+# 关键帧一致性检查
+FFMPEG_PATH=$(python3 -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())") \
+node -e "import('./src/consistency.mjs').then(m=>m.checkSequence(['a.png','b.png'], 0.55)).then(console.log)"
 ```
+
+## 设计原则
+
+- **单一数据源**：分镜 JSON 同时驱动关键帧、视频、字幕、合成。
+- **状态机化**：每镜有明确状态，支持失败重试与断点续跑。
+- **单镜验证制**：默认先跑一镜，确认后再批量。
+- **一致性优先**：场景基准图 + 尾帧衔接 + SSIM 门禁，避免肉眼返工。
+- **成本前置**：图像/视频额度先检查，再提交任务。
 
 ## 目录建议
 
@@ -54,7 +62,3 @@ pipeline/
 ├── 09-subtitle/
 └── 10-edit/
 ```
-
-## 说明
-
-仓库内默认不包含生成产物、角色图、视频和私有余额信息。

@@ -1,0 +1,21 @@
+{
+  "episode": "EP01",
+  "scene_anchor": "scene-anchor.png",
+  "style_ref": "refs/style-ref.png",
+  "shots": [
+    {
+      "description": "竹林定场",
+      "keyframe_prompt": "竹林晨雾",
+      "video_prompt": "镜头缓推",
+      "duration": 5,
+      "camera": "远景缓推"
+    },
+    {
+      "description": "刺客杀机",
+      "keyframe_prompt": "黑影跃下",
+      "video_prompt": "落地出鞘",
+      "duration": 6,
+      "camera": "仰角快切"
+    }
+  ]
+}
