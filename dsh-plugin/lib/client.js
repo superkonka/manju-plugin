@@ -111,7 +111,7 @@ window.__ModuleLoader__.load({
       const shots = data && data.manifest && Array.isArray(data.manifest.shots) ? data.manifest.shots : []
       const visibleShots = shots.filter(function (shot) {
         if (filter === 'all') return true
-        if (filter === 'ok') return shot.status === 'video_ok' || shot.status === 'composed'
+        if (filter === 'ok') return shot.status === 'video_ok' || shot.status === 'image_ok' || shot.status === 'composed'
         if (filter === 'issue') return shot.status === 'failed' || shot.status === 'image_only'
         return true
       })
@@ -175,7 +175,9 @@ window.__ModuleLoader__.load({
         ))
 
         children.push(h('div', { key: 'shots', className: 'manju-grid' },
-          visibleShots.map(function (shot, index) {
+          visibleShots.length === 0 ? [h('div', { key: 'empty', className: 'manju-card' },
+            h('div', { className: 'manju-muted' }, '当前筛选下没有分镜。')
+          )] : visibleShots.map(function (shot, index) {
             const status = statusOf(shot)
             const media = []
             if (shot.video_path) {
