@@ -1,0 +1,16 @@
+[
+  {
+    "name": "张三",
+    "gender": "男",
+    "appearance": "黑衣",
+    "costume": "夜行衣",
+    "props": "长刀"
+  },
+  {
+    "name": "李四",
+    "gender": "女",
+    "appearance": "红伞",
+    "costume": "风衣",
+    "props": "伞"
+  }
+]

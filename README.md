@@ -26,6 +26,12 @@ cd manju-plugin
 ## 快速开始
 
 ```bash
+# 生成前期评估方案与 cast-manifest.json
+node bin/manju.mjs preprod --project-dir ./pipeline/sample --project sample --cast ./test/cast-sample.json --scenes ./test/scenes-sample.json
+
+# 生成分镜尾帧衔接计划
+node bin/manju.mjs chain --storyboard ./test/sample-storyboard.json --write
+
 # 额度检查
 node -e "import('./src/manju-quota.mjs').then(m=>m.queryCliImagePack()).then(console.log)"
 

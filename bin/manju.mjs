@@ -12,6 +12,9 @@ import { loadStoryboard, planShotJobs, runShots } from '../src/pipeline.mjs';
 import { generatePreview } from '../src/preview.mjs';
 import { checkSequence } from '../src/consistency.mjs';
 import { ManjuManifest } from '../src/manju-manifest.mjs';
+import { createPreprodPlan } from '../src/preprod.mjs';
+import { writeContinuityPlan, buildContinuityPlan, buildTailFrameCommands } from '../src/continuity.mjs';
+import { readFile } from 'node:fs/promises';
 
 function arg(name, def = null) {
   const i = process.argv.indexOf('--' + name);
@@ -49,7 +52,33 @@ if (cmd === 'plan') {
   // build 依赖外部生成器，保持单一入口
   const mod = await import('../src/manju-build.mjs');
   console.log('build command delegated');
+} else if (cmd === 'preprod') {
+  const readJson = async p => p ? JSON.parse(await readFile(resolve(p), 'utf8')) : [];
+  const cast = await readJson(arg('cast'));
+  const scenes = await readJson(arg('scenes'));
+  const result = await createPreprodPlan({
+    projectDir: arg('project-dir', process.cwd()),
+    project: arg('project', 'untitled'),
+    cast,
+    scenes,
+    aspectRatio: arg('aspect', '9:16')
+  });
+  console.log('preprod plan written:', JSON.stringify(result, null, 2));
+} else if (cmd === 'chain') {
+  const storyboardPath = resolve(arg('storyboard'));
+  const sb = JSON.parse(await readFile(storyboardPath, 'utf8'));
+  const plan = buildContinuityPlan(sb, {
+    videosDir: arg('videos-dir', '06-video/ep01'),
+    tailFramesDir: arg('tails-dir', '06-video/ep01/tails')
+  });
+  if (arg('write')) {
+    const { writeContinuityPlan } = await import('../src/continuity.mjs');
+    const written = await writeContinuityPlan({ storyboardPath, videosDir: arg('videos-dir', '06-video/ep01'), tailFramesDir: arg('tails-dir', '06-video/ep01/tails') });
+    console.log('continuity plan written:', written.planPath);
+  } else {
+    console.log(JSON.stringify({ plan, tailFrameCommands: buildTailFrameCommands(plan) }, null, 2));
+  }
 } else {
-  console.log('Usage: manju <plan|preview|check|build> ...');
+  console.log('Usage: manju <plan|preview|check|build|preprod|chain> ...');
   process.exit(cmd ? 1 : 0);
 }
