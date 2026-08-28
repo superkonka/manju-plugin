@@ -6,7 +6,8 @@
   "description": "漫剧生产管线插件：分镜、关键帧、视频、合成与配额管理",
   "main": "src/manju-build.mjs",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test test/*.test.mjs",
+    "cli": "node bin/manju.mjs"
   },
   "keywords": [
     "manju",
@@ -14,5 +15,8 @@
     "video-generation",
     "storyboard"
   ],
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "bin": {
+    "manju": "bin/manju.mjs"
+  }
 }
