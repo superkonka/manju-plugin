@@ -14,6 +14,7 @@ import { checkSequence } from '../src/consistency.mjs';
 import { ManjuManifest } from '../src/manju-manifest.mjs';
 import { createPreprodPlan } from '../src/preprod.mjs';
 import { writeContinuityPlan, buildContinuityPlan, buildTailFrameCommands } from '../src/continuity.mjs';
+import { applyFeedback, summarizeReviews } from '../src/feedback.mjs';
 import { readFile } from 'node:fs/promises';
 
 function arg(name, def = null) {
@@ -78,7 +79,19 @@ if (cmd === 'plan') {
   } else {
     console.log(JSON.stringify({ plan, tailFrameCommands: buildTailFrameCommands(plan) }, null, 2));
   }
+} else if (cmd === 'feedback') {
+  const result = await applyFeedback({
+    manifestPath: resolve(arg('manifest')),
+    shot: arg('shot'),
+    decision: arg('decision', 'pending'),
+    comment: arg('comment', ''),
+    reviewer: arg('reviewer', 'human')
+  });
+  console.log('feedback applied:', JSON.stringify(result, null, 2));
+} else if (cmd === 'review-summary') {
+  const data = JSON.parse(await readFile(resolve(arg('manifest')), 'utf8'));
+  console.log(JSON.stringify(summarizeReviews(data), null, 2));
 } else {
-  console.log('Usage: manju <plan|preview|check|build|preprod|chain> ...');
+  console.log('Usage: manju <plan|preview|check|build|preprod|chain|feedback|review-summary> ...');
   process.exit(cmd ? 1 : 0);
 }

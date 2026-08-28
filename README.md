@@ -32,6 +32,10 @@ node bin/manju.mjs preprod --project-dir ./pipeline/sample --project sample --ca
 # 生成分镜尾帧衔接计划
 node bin/manju.mjs chain --storyboard ./test/sample-storyboard.json --write
 
+# 人工反馈写回 manifest
+node bin/manju.mjs feedback --manifest ./manifest.json --shot 1 --decision approve --comment "构图 OK"
+node bin/manju.mjs review-summary --manifest ./manifest.json
+
 # 额度检查
 node -e "import('./src/manju-quota.mjs').then(m=>m.queryCliImagePack()).then(console.log)"
 
